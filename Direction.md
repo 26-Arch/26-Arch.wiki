@@ -4,7 +4,7 @@
 
 - 时钟信号（clock）：CPU 的时钟信号，控制 CPU 的节奏。
 - 复位信号（reset）：当复位信号为高电平时，CPU 会被重置到初始状态。
-- 内存总线。请在 Lab 2 介绍中查看。
+- 内存总线。
 - 中断信号。*请在前几个 Lab 忽略。*
 
 我们实际上只关心：我给一个初始指令地址，CPU 就开始执行，这期间 CPU 向内存写入的各个值是否正确，最后内存中存储的值是否正确。
@@ -26,6 +26,21 @@
 
 请先查看实验准备。
 
+## 代码规范
+
+Verilator 目前依然有许多不足之处。首先 Verilator 对 SystemVerilog 的语言支持还非常不完整，比如 unpacked 结构体是不支持的。此外 interface、package 这些关键字虽然支持，但是在功能上还不够完善。为了避免你的 SystemVerilog 代码不能通过 Verilator 的综合和不正确的仿真行为，请尽量避免以下事项：
+
+- 不可综合的语法，例如延时。
+- `initial` 语句。
+- 小端序位标号，如 [0:31]。
+- 锁存器。
+- logic 类型的 X 状态和高阻抗 Z 状态。
+- 使用时钟下降沿触发。
+- 异步 reset 和跨时钟域。
+- 尝试屏蔽全局时钟信号。
+
+此外，我们建议每个 SystemVerilog 文件只放一个模块，并且文件名和模块名保持一致。例如，SRLatch.sv 里面只放模块 SVLatch 的定义。更详细的内容可以参见 Verilator 手册中的 “语言限制” 一节。
+
 ## 实现 CPU
 
 你需要在此仓库的 `vsrc` 目录下编写代码，你不应该更改 `vsrc` 目录以外的文件，除非你知道你在做什么。
@@ -33,6 +48,10 @@
 你的 CPU 核应该呈现在 `vsrc/src/core.sv` 中。因此，你需要在 `core.sv` 中编写代码来实现 CPU 的功能。
 
 > 但是你不应该将所有代码都写在 `core.sv` 中，你应该将代码分成多个模块，并在 `core.sv` 中实例化这些模块。这样可以使代码更清晰，更易于维护。
+
+### 内存总线
+
+
 
 ## 接线
 
@@ -43,10 +62,10 @@
 ### 当前周期提交的指令 DifftestInstrCommit
 
 > 说明：
-> 当前周期提交的指令是**写回**完成的指令（不应该在指令没执行完的时候提交）。下面的代码是没有连接的状态，需要你去连接你的 cpu 的中的信号
+> 当前周期提交的指令是**写回**的指令（不应该在指令没执行完的时候提交）。下面的代码是没有连接的状态，需要你去连接你的 cpu 的中的信号
 >
 > 具体来说：当 DifftestInstrCommit.valid 信号的上升沿到来时，你应当保证：
-> DifftestInstrCommit.pc 的这条指令的影响已经或正在发生（寄存器已经或正在写入），下一条指令的影响尚未发生（寄存器尚未写入）。
+> DifftestInstrCommit.pc 的这条指令的影响已经或正在发生（寄存器*已经*或正在写入），下一条指令的影响尚未发生（寄存器尚未写入）。
 >
 > wdest 是 8 位的，所以我们接入的时候需要写 `.wdest({3'b0, dataM.dst})`
 
@@ -86,14 +105,6 @@ DifftestCSRState DifftestCSRState(
 );
 ```
 暂时无需理会。
-
-### 题外话：设计思想
-
-你应当把指令看做一个“在流水线中传递的，不断被加工的**数据包**”。
-
-一个关键问题是，一个简单的五级流水线 CPU 实际上不存在这个 CPU **当前的** PC。而是：某个模块正在处理某一个 PC 的指令。（因此可以出现 Fetch 正在从内存获取 PCINIT + 16 的指令，Decode 正在处理 PCINIT + 12 的指令，Execute 正在处理 PCINIT + 8 的指令，Memory 正在处理 PCINIT + 4 的指令，Writeback 正在处理 PCINIT 的指令）。
-
-实际上你可以认为：当目前我的 Writeback 模块正在处理某个 PC 的指令完成后，当整个流水线向前移动的瞬间，即从某一时刻开始，Writeback 模块开始处理新的 PC 时，就代表某个指令已经处理完成。你应当在这一瞬间把 `DifftestInstrCommit.valid` 置为 1，并设置好 `DifftestInstrCommit.pc`、`DifftestInstrCommit.wen`、`DifftestInstrCommit.wdest`、`DifftestInstrCommit.wdata` 等信号。
 
 # 测试
 
