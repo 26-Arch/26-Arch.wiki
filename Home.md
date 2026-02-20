@@ -8,4 +8,4 @@
 
 - The RISC-V Instruction Set Manual Volume I: [Unprivileged ISA](https://github.com/user-attachments/files/25442108/riscv-spec.pdf)
 - The RISC-V Instruction Set Manual Volume II: [Privileged Architecture](https://github.com/user-attachments/files/25442120/riscv-privileged-20211203.pdf)
-- [RISC-V Instruction Encoder/Decoder](https://luplab.gitlab.io/rvcodecjs/): Online RISC-V Instruction Encoder/Decoder
+- Online RISC-V Instruction Encoder/Decoder: [RISC-V Instruction Encoder/Decoder](https://luplab.gitlab.io/rvcodecjs/)
