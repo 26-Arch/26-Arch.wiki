@@ -103,3 +103,28 @@ gtkwave trace.fst
 实验基于 Vivado 2018.3，如果是更新版本的 Vivado，可能需要在用到时，打开项目文件后，手动升级 IP 核。Vivado 可以安装在 Windows 上，不要求一定安装到 WSL 中。
 
 可以根据 https://github.com/Tan-YiFan/DigitalLogic-Autumn2020 里的 notes/01开发流程（上） 进行安装（有些步骤不一样），也可以直接使用机房电脑上的 Vivado。
+
+## 克隆实验代码仓库
+
+我们采用 git 工具 对所有的 lab 进行管理并发布（推荐git graph插件）。以下是克隆/更新代码仓库的步骤：
+
+请先随便创建一个你需要将代码放置的位置（也是你日后进行代码编写的位置），例如：`~/arch_2026`
+
+你需要运行 `mkdir ~/arch_2026` 来创建这个文件夹（如果已经存在了就不需要了），然后进入这个文件夹：`cd ~/arch_2026`。
+
+然后运行以下命令：
+
+```
+git clone https://github.com/26-Arch/26-Arch.git # 克隆代码仓库
+cd 26-Arch # 进入代码仓库
+git submodule update --init --recursive #更新子仓库，即difftest
+```
+
+每次发布新 lab 后，你需要拉取助教上传的最新测试并合并到你写的代码中：
+
+请在操作前，commit 你本地的改动（如果有的话），以免丢失。如果你使用 visual studio code，请确保“更改”标签页中没有未 commit 的改动。否则，你需要先 commit 这些改动（可以先随便写个 commit message），然后再进行以下操作：
+
+```
+git fetch --all  # git fetch origin main 只拉取需要的main分支
+git merge origin/main  # merge 前记得 commit 自己本地的改动，自行解决冲突
+git submodule update #更新子仓库，即difftest
