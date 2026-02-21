@@ -89,12 +89,12 @@ sudo apt install gtkwave
 运行 GTKwave：
 
 ```
-gtkwave trace.fst
+gtkwave
 ```
 
 #### 在 Windows 环境中安装 GTKWave
 
-如果你使用的是 Windows + WSL，则需要安装 GTKwave 的 Windows 版本，点击[此处](https://gitlab.com/fudan-systa/arch-2025/-/wikis/uploads/gtkwave.zip)下载压缩文件，使用时，双击 fst 波形图文件，设置 gtkwave/bin/gtkwave.exe 为默认打开程序即可。
+如果使用不带 GUI 的 Linux 环境（旧版本的 WSL，或者你的 WSLg 不知为何无法显示窗口），则需要安装 GTKwave 的 Windows 版本，点击[此处](https://gitlab.com/fudan-systa/arch-2025/-/wikis/uploads/gtkwave.zip)下载压缩文件，使用时，双击 fst 波形图文件，设置 gtkwave/bin/gtkwave.exe 为默认打开程序即可。
 
 ### Vivado
 
