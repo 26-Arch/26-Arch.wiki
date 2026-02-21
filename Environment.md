@@ -104,6 +104,69 @@ gtkwave trace.fst
 
 可以根据 https://github.com/Tan-YiFan/DigitalLogic-Autumn2020 里的 notes/01开发流程（上） 进行安装（有些步骤不一样），也可以直接使用机房电脑上的 Vivado。
 
+## 配置 Visual Studio Code
+
+我们推荐使用 Visual Studio Code 进行代码编写和调试。你可以使用自己喜欢的编辑器并自行配置代码高亮等功能，此处我们仅提供 Visual Studio Code 的配置方法。
+
+### 安装 Visual Studio Code
+
+如果你没有使用过 Visual Studio Code，可以在 https://code.visualstudio.com/ 下载并安装。
+
+具体操作，请参阅 [Microsoft 教程](https://learn.microsoft.com/zh-cn/training/modules/install-configure-visual-studio-code/2-exercise-download-install-visual-studio-code) 的 2~4 单元。
+
+如果你已经安装了 Visual Studio Code，并发现其是英文，请在左侧找到 Extensions（扩展）标签，搜索 Chinese Language Pack for Visual Studio Code，安装后重启 Visual Studio Code 即可。
+
+### 连接到 Linux 环境
+
+如果你使用带有 GUI 的 Linux 虚拟机或 Linux 原生系统，并在 Linux 本机使用 Visual Studio Code，则不需要进行连接，直接在 Linux 环境中打开 Visual Studio Code 即可。
+
+对于 Windows + WSL 的用户，或希望在 Windows 上连接到 Linux 虚拟机的用户，可以使用 Visual Studio Code 的远程连接功能。（如果使用虚拟机，你需要知道如何通过 SSH 连接到虚拟机，关于虚拟机的网络配置，请自行查找相关资料）
+
+你需要安装相关插件，请参考 [Microsoft 教程](https://learn.microsoft.com/zh-cn/windows/wsl/tutorials/wsl-vscode#install-vs-code-and-the-wsl-extension)。
+
+安装好后，在 Visual Studio Code 的左下角有一个连接按钮。
+
+![image](Environment/remote_button.png)
+
+点击后，选择连接到 WSL（如果你使用的是 WSL）或连接到主机（如果你使用的是 Linux 虚拟机）。
+
+### 配置 SystemVerilog 开发环境
+
+请确保你在使用 Linux 上的 Visual Studio Code 或者已经进行了远程连接，然后再进行以下操作：
+
+先安装 CTags：
+
+```
+cd ~
+git clone https://gitlab.com/fudan-systa/ctags.git
+cd ctags
+./autogen.sh
+./configure
+sudo make
+sudo make install
+ctags --version # 应该能看到输出
+```
+
+请在 Visual Studio Code 左侧找到 Extensions（扩展）标签，搜索 CTags Support，安装。
+
+![image](Environment/ctags_ext_inst.png)
+
+安装完成后，右键设置。
+
+![image](Environment/ctags_ext_set.png)
+
+接下来，在扩展中搜索 Verilog-HDL/SystemVerilog/Bluespec SystemVerilog，安装。
+
+![image](Environment/bsv_inst.png)
+
+安装完成后，右键设置。
+
+![image](Environment/bsv_set1.png)
+![image](Environment/bsv_set2.png)
+![image](Environment/bsv_set3.png)
+
+此处填写你 vsrc 的绝对路径。
+
 ## 克隆实验代码仓库
 
 我们采用 git 工具 对所有的 lab 进行管理并发布（推荐git graph插件）。以下是克隆/更新代码仓库的步骤：
