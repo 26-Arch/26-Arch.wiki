@@ -195,11 +195,21 @@ DifftestCSRState DifftestCSRState(
 
 如果你通过 verilator 仿真测试的话，将会看到 `HIT GOOD TRAP`，它**不在**所有输出的最下方，你需要向上翻一下。
 
+![image](Direction/hit_good_trap.png)
+
 Verilator 输出的 Commit Group Trace 和 Commit Instr Trace 是**循环队列**，并不是严格按顺序输出的。箭头指向的是提交的最后一条指令。上一行则是前一条提交的命令，以此类推，若已经是第一行，那么它的上一条就是最后一行（如果你提交了超过 16 条指令的话，并且最后一行不是箭头的话）。
+
+![image](Direction/commit.png)
 
 Commit Instr Trace 更详细一些，你可以看到写使能 `wen` ，写入的寄存器 `dst` 和写入的数据 `data`。
 
+它还会显示在模拟结束时刻，**正确的**（而不是你的 CPU 的）寄存器值都是多少：
+
+![image](Direction/regs.png)
+
 `different at pc` 这一行指出了你出错的具体指令，你可以在 `ready-to-run` 文件夹下面找到测试对应的 `.S` 文件，并根据 `pc` 找到出错的指令，然后对照波形图 debug。
+
+![image](Direction/different_at_pc.png)
 
 该部分还输出了仿真运行的周期数 `Guest cycle spent: 263`，当我们的测试过大时，默认生成的波形图可能不包含你出错的部分，我们可以根据这个周期数截取到出错的波形图（具体指令见下面的生成波形图）
 
@@ -287,10 +297,6 @@ end
 这时候 Difftest 不会立刻进行对比。为什么？你看上述代码，当`@(posedge clock)`时，也就是周期 0->1 的时钟上升沿，if 里面读取到的 `DifftestInstrCommit.valid` 还是 0（记住，在 posedge 时，读取到的信号时上个周期内的信号），所以不会进行对比。直到周期 1->2 的时钟上升沿，if 内读取到的`DifftestInstrCommit.valid` 才变为 1，这时候才会进行对比。此时读取到的 `DifftestInstrCommit.pc` 正好是第 1 周期内的 0x80000000，寄存器 x1 的值读取的也是第 1 周期内的 0x12345678 了，所以对比通过。
 
 这里，“同时发生”就保证了，即使你一个 clock 处理一条指令，仍然是可以保证正确的。
-
-#### valid的连接
-
-Difftest 的 `valid` 信号应该在每条指令完成写回后被拉高，持续 1 个周期。例如：
 
 #### 寄存器的连接
 
