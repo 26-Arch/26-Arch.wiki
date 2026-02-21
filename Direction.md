@@ -223,6 +223,20 @@ Commit Instr Trace 更详细一些，你可以看到写使能 `wen` ，写入的
 
 例如：假如某一次出错时提示 `Guest cycle spent: 10086000`。如果使用默认输出，你会发现波形图是前面的，无法看到错误的地方。你可以使用 `make test-lab1 VOPT="--dump-wave -b 10000000 -e 10100000"` 来截取出错周期的波形图。
 
+## 调试信息输出
+
+在开发过程中，合理使用 SystemVerilog 的调试输出功能可以帮助你更好地理解 CPU 的运行状态。推荐使用 `$display` 和 `$monitor` 语句来输出调试信息：
+
+```SystemVerilog
+// 使用 $display 在特定时刻输出信息
+$display("Cycle %0d: PC = 0x%h, Instruction = 0x%h", cycle_count, current_pc, current_instruction);
+
+// 使用 $monitor 持续监视信号变化
+initial begin
+    $monitor("Time %0t: Register x1 = 0x%h, x2 = 0x%h", $time, reg_file[1], reg_file[2]);
+end
+```
+
 ## 常见问题
 
 ### No rule to make target 'emu'
