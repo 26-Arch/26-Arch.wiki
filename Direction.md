@@ -41,6 +41,22 @@ Verilator 目前依然有许多不足之处。首先 Verilator 对 SystemVerilog
 
 此外，我们建议每个 SystemVerilog 文件只放一个模块，并且文件名和模块名保持一致。例如，SRLatch.sv 里面只放模块 SVLatch 的定义。更详细的内容可以参见 Verilator 手册中的 “语言限制” 一节。
 
+我们建议你使用结构体来组织你的代码，例如在 Fetch 阶段传递给 Decode 阶段的信号，可以定义：
+
+```SystemVerilog
+typedef struct packed {
+    logic valid;
+    u64 pc;
+    u32 instr;
+} REG_IF_ID;
+```
+
+这样在你的 Fetch 模块定义的接口中就是
+
+```SystemVerilog
+output REG_IF_ID moduleOut,
+```
+
 ## 实现 CPU
 
 你需要在此仓库的 `vsrc` 目录下编写代码，你不应该更改 `vsrc` 目录以外的文件，除非你知道你在做什么。
@@ -51,7 +67,77 @@ Verilator 目前依然有许多不足之处。首先 Verilator 对 SystemVerilog
 
 ### 内存总线
 
+从第一个 Lab 开始，你的 CPU 就需要连接内存总线（用于从内存中取指令）。为了便于同学们编写程序，我们姑且先不完整地介绍整个内存总线的情况，在这里我们只介绍如何取指令。关于如何读写数据，请参考 Lab 2 的 Wiki。
 
+内存总线的接口如下：
+
+```SystemVerilog
+/**
+ * instruction cache bus
+ * addr must be aligned to 4 bytes.
+ *
+ * basically, ibus_resp_t is the same as dbus_resp_t.
+ */
+typedef struct packed {
+    logic  valid;       // in request?
+    addr_t addr;        // target address
+} ibus_req_t;
+
+typedef struct packed {
+    logic  addr_ok;     // is the address accepted by cache?
+    logic  data_ok;     // is the field "data" valid?
+    u32 data;           // the data read from cache
+} ibus_resp_t;
+```
+
+请一定理解，对于你的 CPU 来说，`ibus_req_t` 是一个需要**输出的信号**，你的 CPU 需要输出你现在是否在请求取指令（即 `valid`），以及你要取指令的地址（即 `addr`）。而 `ibus_resp_t` 是一个需要**输入的信号**，你的 CPU 需要根据这个信号来判断是否成功取到了指令（即 `data_ok`），以及取到的指令是什么（即 `data`）。
+
+你**暂时**无需了解这个总线是怎么工作的，你只需要知道：
+
+- 当你需要取指令时，你就把 `valid` 置为 1，并且把你要取指令的地址放在 `addr` 上。
+- 当 `data_ok` 变为 1 的时候，你就可以从 `data` 上读取到你要取的指令了。
+- 你需要保证在 `data_ok` 变为 1 之前，你的 `valid` 和 `addr` 是不变的。也就是说，在等待取指令的过程中，你不能改变你要取指令的地址了。
+
+一个简单的取指令的例子如下：
+
+此处介绍的是 fetch 模块。我们不限制你怎么写，这只是一个例子，帮助理解如何使用总线取指令：
+
+```SystemVerilog
+module fetch import common::*;(
+    input logic clk, rst,
+    input logic step, // 这个信号用来同步整个 CPU 的时序，当其为 1 时，整个 CPU 流水线向前移动一个指令。
+    output logic fetch_ok, // 表示当前模块是否已经准备好接受下一条指令了
+    // 实际上 step = fetch_ok & decode_ok & execute_ok & mem_ok & writeback_ok; 也就是说，只有当五个阶段都准备好接受下一条指令了，step 才会为 1。
+    input ibus_resp_t ibus_resp,
+    output ibus_req_t ibus_req,
+    ... // 其他信号
+);
+
+... // 其他代码
+
+u64 pc; // 当前指令的地址
+u32 instr; // 当前指令的内容
+
+always_ff @(posedge clk) begin
+    if (rst) begin
+        ...
+    end else if (step) begin
+        fetch_ok <= 0; // 先把 fetch_ok 置为 0，表示我们正在处理当前指令，还没有准备好接受下一条指令了。
+        ibus_req.valid <= 1; // 置为 1，表示我们要求取指令了。
+        ibus_req.addr <= pc; // 把我们要取指令的地址放在 addr 上。
+    end else begin
+        // 这里对应：要么我们还没取好指令，要么我们取好指令了，在等其他模块
+        if(fetch_ok) begin
+            // 在等其他模块
+        end else if (ibus_resp.data_ok & ibus_resp.addr_ok) begin
+            instr <= ibus_resp.data; // 从 data 上读取到我们要取的指令了。
+            fetch_ok <= 1; // 取好指令了，我们把 fetch_ok 置为 1，表示我们已经准备好接受下一条指令了。
+            ibus_req.valid <= 0; // 取好指令了，我们把 valid 置为 0，表示我们不再要求取指令了。
+            pc <= pc + 4; // 取好指令了，我们把 pc 加 4，准备取下一条指令了。
+        end
+    end
+end
+```
 
 ## 接线
 
@@ -107,7 +193,7 @@ DifftestCSRState DifftestCSRState(
 
 请使用例如：`make test-lab1` 的命令（具体测试命令在各个 Lab 的 Wiki 中会有说明）来测试你的代码是否正确。
 
-如果你通过 verilator 仿真测试的话，将会看到 `HIT GOOD TRAP`，它不在所有输出的最下方，你需要向上翻一下。
+如果你通过 verilator 仿真测试的话，将会看到 `HIT GOOD TRAP`，它**不在**所有输出的最下方，你需要向上翻一下。
 
 Verilator 输出的 Commit Group Trace 和 Commit Instr Trace 是**循环队列**，并不是严格按顺序输出的。箭头指向的是提交的最后一条指令。上一行则是前一条提交的命令，以此类推，若已经是第一行，那么它的上一条就是最后一行（如果你提交了超过 16 条指令的话，并且最后一行不是箭头的话）。
 
