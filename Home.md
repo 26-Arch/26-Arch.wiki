@@ -6,7 +6,7 @@
 
 ## 参考文档
 
-- The RISC-V Instruction Set Manual Volume I: [Unprivileged ISA](https://github.com/user-attachments/files/25442108/riscv-spec.pdf) 或 [在线版本](https://riscv.github.io/riscv-isa-manual/snapshot/unprivileged/)
-- The RISC-V Instruction Set Manual Volume II: [Privileged Architecture](https://github.com/user-attachments/files/25442120/riscv-privileged-20211203.pdf) 或 [在线版本](https://riscv.github.io/riscv-isa-manual/snapshot/privileged/)
+- The RISC-V Instruction Set Manual Volume I: [Unprivileged ISA](https://github.com/user-attachments/files/25442108/riscv-spec.pdf) 或 [在线版本](https://riscv.github.io/riscv-isa-manual/snapshot/spec/#vol:unpriv)
+- The RISC-V Instruction Set Manual Volume II: [Privileged Architecture](https://github.com/user-attachments/files/25442120/riscv-privileged-20211203.pdf) 或 [在线版本](https://riscv.github.io/riscv-isa-manual/snapshot/spec/#vol:priv)
 - RISC-V 指令集手册中文版（不推荐）[GitHub](https://github.com/ISRC-CAS/riscv-isa-manual-cn/tree/master/build)
 - Online RISC-V Instruction Encoder/Decoder: [RISC-V Instruction Encoder/Decoder](https://luplab.gitlab.io/rvcodecjs/)
