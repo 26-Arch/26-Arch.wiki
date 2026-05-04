@@ -18,7 +18,7 @@ CPU 需要支持以下指令并通过测试：
 
 ### 特权级别降低
 
-我们的 CPU 需要从 M 模式进入 U 模式以让用户程序运行。一般而言，这通过 `mret` 完成。表示当前模式为 `m` 时的返回。你需要注意 `mret` 不一定代表要从 M 模式进入 U 模式。
+我们的 CPU 需要从 M 模式进入 U 模式以让用户程序运行。一般而言，这通过 `mret` 完成。表示当前模式为 `m` 时的返回。你需要注意 `mret` **可以但不是一定**导致 CPU 要从 M 模式进入 U 模式。
 
 `mret` 的具体描述请参考 [手册](https://riscv.github.io/riscv-isa-manual/snapshot/spec/#otherpriv) 3.3.2。以及 [手册](https://riscv.github.io/riscv-isa-manual/snapshot/spec/#privstack) 3.1.6.1。
 
