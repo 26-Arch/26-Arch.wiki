@@ -41,7 +41,7 @@ CPU 需要支持以下指令并通过测试：
 - 跳转到 `MTVEC`，冲刷流水线
 - 特权级别设置为 M
 - 保存当前 PC 到 `MEPC`
-- 设置 CSR：`MCAUSE` 参考 https://riscv.github.io/riscv-isa-manual/snapshot/spec/#norm:mcause_exccode_enc_img，我们这里是 8 或 11。
+- 设置 CSR：`MCAUSE` 参考 [表格](https://riscv.github.io/riscv-isa-manual/snapshot/spec/#norm:mcause_exccode_enc_img) ，我们这里是 8 或 11。
 - 设置 CSR：`MPIE` 设置为原来的 `MIE`，`MIE` 设置为 0。`MPP` 设置为当前（执行之前）的特权级别。
 
 ## MMU
