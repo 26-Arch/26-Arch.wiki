@@ -107,6 +107,52 @@ satp_t satp;
 >
 > 在 Linux 中，这种内存页被称为**巨页（Hugepages）**，在 Windows 中，这种内存页被称为**Large-Page**。在 macOS ……没有这种东西。但 Apple Silicon 使用 16KiB 页。
 
+### MMU 的实现
+
+需要注意的是，你 fetch 和 memory 模块连接的内存总线**都需要经过 MMU 翻译**。由于 **MMU 需要访问完整的 64 位页表项，所以你不要用 ibus 来进行地址翻译**。而我们实际上的内存总线只有一条，所以我们只应该做一个 MMU 来统一地翻译指令和数据的内存地址。
+
+实际上现在的总线是这样走的：
+
+```
+ibus -> i_cbus -> | CBus    | -> CBus -> 内存
+dbus -> d_cbus -> | Arbiter |
+```
+
+对于大家大多数人目前 fetch 使用 ibus，memory 使用 dbus 的做法，我们有以下两种改造方式：
+
+#### 方式 1
+
+```
+ibus (deprecated)  --------------------------------------------------> | CBus    | -> CBus -> 内存
+your_dbus_to_fetch -> | Your DBus    | -> dbus -> | MMU | -> d_cbus -> | Arbiter | 
+your_dbus_to_mem   -> | Arbiter      |
+```
+
+弃用 ibus。你需要自己写一个 Arbiter，将现有的 1 条 dbus 分成 2 个，供 fetch 和 memory 使用。你的 Arbiter 设计可以参考我们提供的 `CBusArbiter.sv` 并将你的 MMU 写在原来的那一条 dbus 上。
+
+#### 方式 2
+
+```
+ibus -> i_cbus -> | CBus    | -> CBus -> | MMU | -> 内存
+dbus -> d_cbus -> | Arbiter |
+```
+
+在我们已经经过仲裁器之后那一条 CBus 上做 MMU。
+
+这一方法的问题是：MMU 需要知晓当前的 CPU 特权级别、SATP 寄存器的值。而由于我们当前的模块层级是：
+
+```
+         |---------------|
+         | SimTop / VTop |
+         |---------------|
+           |           |
+       |------| |-------------|
+       | Core | | CBusArbiter |
+       |------| |-------------|
+```
+
+因此你必须得把这俩信号从 SimTop / VTop 绕一下。
+
 ## Lab5 测试
 
 运行 `make test-lab5`，出现以下输出
