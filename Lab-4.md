@@ -71,8 +71,6 @@ csr 作为寄存器，也会有数据冲突。但是，csr 不应该转发。csr
 
 实验报告应为pdf格式
 
-你的报告当中应该包含 Vivado 上板的输出。
-
 打包方式：在主目录下新建 `docs` 文件夹，将报告放入其中并命名为 `report.pdf`，命令行运行 `make handin`。
 
 ![image](Common/report_file_path.png)
