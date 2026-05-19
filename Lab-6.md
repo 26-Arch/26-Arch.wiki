@@ -98,9 +98,11 @@
 
 需要提交包含代码、报告的 zip 压缩包
 
-实验报告应为 pdf 格式
+实验报告应为 pdf 格式 **或 md 格式（更好）如果你有图片，请确定图片也在 docs 目录下**
 
-打包方式：在主目录下新建 `docs` 文件夹，将报告放入其中并命名为 `report.pdf`，命令行运行 `make handin`。
+**虽然如此，但我们仍建议留一个 pdf 版本**
+
+打包方式：在主目录下新建 `docs` 文件夹，将报告放入其中并命名为 `report.pdf` / `report.md`（图片必须也在docs下），命令行运行 `make handin`。
 
 ![image](Common/report_file_path.png)
 
