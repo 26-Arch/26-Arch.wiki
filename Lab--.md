@@ -13,6 +13,7 @@
 | Lab 4 | 实现 csr.sv 给定的所有寄存器，包括那些以 s 开头的寄存器（如 stvec 等等）| Lab 4 报告 / Lab + 报告 |
 | Lab 5 | MMU 支持巨页 | Lab 5 报告 / Lab + 报告 |
 | Lab 5 | 实现 MMU 的缺页异常 | Lab 5 报告 / Lab + 报告 |
+| Lab 5 | 实现 S 模式 | Lab 5 报告 / Lab + 报告 |
 | Lab 6 | 编写中断处理程序，在时钟中断时打印一些内容 | Lab 6 报告 |
 | Lab 6 | 思考时钟中断为什么使用 MMIO 计时器 | Lab 6 报告 |
 
